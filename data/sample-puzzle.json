@@ -1,21 +1,30 @@
 {
   "date": "2026-12-14",
+  "timeLimitSeconds": 180,
   "prompts": [
     {
       "id": "p1",
       "text": "Name a country that borders Germany",
-      "answers": {
-        "france": "shallows",
-        "poland": "shallows",
-        "austria": "reef",
-        "switzerland": "reef",
-        "netherlands": "reef",
-        "denmark": "twilight",
-        "belgium": "twilight",
-        "czech republic": "twilight",
-        "luxembourg": "abyss",
-        "east germany": "redHerring"
-      }
+      "answers": [
+        { "name": "France", "tier": "shallows" },
+        { "name": "Poland", "tier": "shallows" },
+        { "name": "Austria", "tier": "reef" },
+        { "name": "Switzerland", "tier": "reef" },
+        { "name": "Netherlands", "tier": "reef", "aliases": ["Holland"] },
+        { "name": "Denmark", "tier": "twilight" },
+        { "name": "Belgium", "tier": "twilight" },
+        { "name": "Czech Republic", "tier": "twilight", "aliases": ["Czechia"] },
+        { "name": "Luxembourg", "tier": "abyss" },
+        { "name": "East Germany", "tier": "redHerring", "aliases": ["GDR", "DDR"] }
+      ]
+    },
+    {
+      "id": "p2",
+      "text": "Name a city in Israel",
+      "answers": [
+        { "name": "Tel Aviv-Yafo", "tier": "shallows", "aliases": ["Tel Aviv", "Jaffa"] },
+        { "name": "Be'er Sheva", "tier": "reef", "aliases": ["Beersheba", "Beer Sheva"] }
+      ]
     }
   ]
 }
