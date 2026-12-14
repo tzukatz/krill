@@ -1,24 +1,17 @@
-import type { AnswerCounts } from './types';
-
-export const MAX_POINTS = 100;
+import type { Prompt } from './types';
+import { TIERS, type TierId } from './tiers';
 
 export function normalize(answer: string): string {
   return answer.trim().toLowerCase();
 }
 
-/**
- * Rarer answers score higher. Placeholder formula: the share of players
- * who did NOT give this answer, scaled to MAX_POINTS. Invalid answers score 0.
- */
-export function scoreAnswer(
-  answer: string,
-  validAnswers: string[],
-  counts: AnswerCounts,
-): number {
-  const a = normalize(answer);
-  if (!validAnswers.includes(a)) return 0;
-  const total = Object.values(counts).reduce((s, n) => s + n, 0);
-  if (total === 0) return MAX_POINTS;
-  const share = (counts[a] ?? 0) / total;
-  return Math.round((1 - share) * MAX_POINTS);
+/** The tier an answer falls in, or null if it isn't an accepted answer. */
+export function tierFor(answer: string, prompt: Prompt): TierId | null {
+  return prompt.answers[normalize(answer)] ?? null;
+}
+
+/** Points for an answer: its tier's fixed value, or 0 if it's wrong. */
+export function scoreAnswer(answer: string, prompt: Prompt): number {
+  const tier = tierFor(answer, prompt);
+  return tier ? TIERS[tier].points : 0;
 }

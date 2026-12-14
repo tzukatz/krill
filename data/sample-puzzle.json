@@ -1,10 +1,21 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-14",
   "prompts": [
     {
       "id": "p1",
       "text": "Name a country that borders Germany",
-      "validAnswers": ["france", "poland", "austria", "switzerland", "denmark", "netherlands", "belgium", "luxembourg", "czech republic"]
+      "answers": {
+        "france": "shallows",
+        "poland": "shallows",
+        "austria": "reef",
+        "switzerland": "reef",
+        "netherlands": "reef",
+        "denmark": "twilight",
+        "belgium": "twilight",
+        "czech republic": "twilight",
+        "luxembourg": "abyss",
+        "east germany": "redHerring"
+      }
     }
   ]
 }

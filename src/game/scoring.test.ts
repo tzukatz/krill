@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { scoreAnswer } from './scoring';
+import { scoreAnswer, tierFor } from './scoring';
+import type { Prompt } from './types';
 
-const valid = ['france', 'poland', 'austria'];
+const prompt: Prompt = {
+  id: 'p1',
+  text: 'Name a country that borders Germany',
+  answers: { france: 'shallows', 'east germany': 'redHerring', luxembourg: 'abyss' },
+};
 
-describe('scoreAnswer', () => {
-  it('gives 0 for invalid answers', () => {
-    expect(scoreAnswer('spain', valid, {})).toBe(0);
+describe('scoring', () => {
+  it('gives 0 for answers not on the list', () => {
+    expect(scoreAnswer('spain', prompt)).toBe(0);
+    expect(tierFor('spain', prompt)).toBeNull();
   });
 
-  it('scores rarer answers higher', () => {
-    const counts = { france: 80, poland: 15, austria: 5 };
-    expect(scoreAnswer('Austria', valid, counts)).toBeGreaterThan(
-      scoreAnswer('france', valid, counts),
-    );
+  it('uses the predetermined tier points', () => {
+    expect(scoreAnswer('France', prompt)).toBe(10);
+    expect(scoreAnswer('  east germany ', prompt)).toBe(15);
+    expect(scoreAnswer('Luxembourg', prompt)).toBe(85);
   });
 });
