@@ -53,3 +53,18 @@ describe('GameSession', () => {
     expect(session.guess('tel aviv yafo').kind).toBe('correct');
   });
 });
+
+describe('GameSession.expire', () => {
+  it('accepts a close match left in the box when time runs out', () => {
+    const { session } = setup();
+    session.startPrompt();
+    expect(session.expire('luxemborg')).toMatchObject({ kind: 'correct', points: 85 });
+  });
+
+  it('records the leftover text when nothing lands', () => {
+    const { session } = setup();
+    session.startPrompt();
+    expect(session.expire('narnia').kind).toBe('timeUp');
+    expect(session.results[0]).toEqual({ answer: null, points: 0, missedWith: 'narnia' });
+  });
+});
