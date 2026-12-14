@@ -44,3 +44,18 @@ describe('matchGuess', () => {
     expect(kindAndName('spain')).toBe('none');
   });
 });
+
+describe('plurals', () => {
+  const list: Answer[] = [
+    { name: 'Otter', tier: 'reef' },
+    { name: 'Butterfly', tier: 'reef' },
+    { name: 'Peaches', tier: 'reef' },
+    { name: 'Octopus', tier: 'reef' },
+  ];
+  it('treats singular and plural as the same answer', () => {
+    expect(matchGuess('otters', list).kind).toBe('exact');
+    expect(matchGuess('butterflies', list).kind).toBe('exact');
+    expect(matchGuess('peach', list).kind).toBe('exact');
+    expect(matchGuess('octopus', list).kind).toBe('exact');
+  });
+});

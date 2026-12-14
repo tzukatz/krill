@@ -6,6 +6,8 @@ export interface PromptResult {
   /** Null if time ran out before a correct answer. */
   answer: Answer | null;
   points: number;
+  /** What was in the box when time ran out, if nothing landed. */
+  missedWith?: string;
 }
 
 export type GuessResult =
@@ -66,6 +68,18 @@ export class GameSession {
     return true;
   }
 
+  /**
+   * Time ran out: whatever is still in the box gets one last look, and a
+   * close-enough match is accepted without asking. Otherwise 0 points.
+   */
+  expire(boxText: string): GuessResult {
+    if (this.isFinished) return { kind: 'finished' };
+    const match = boxText.trim() ? matchGuess(boxText, this.puzzle.prompts[this.index].answers) : { kind: 'none' as const };
+    if (match.kind !== 'none') return this.finishPrompt(match.answer);
+    this.finishPrompt(null, boxText.trim() || undefined);
+    return { kind: 'timeUp' };
+  }
+
   guess(text: string): GuessResult {
     if (this.isFinished) return { kind: 'finished' };
     if (this.promptStartedAt === null) this.startPrompt();
@@ -86,9 +100,9 @@ export class GameSession {
     return { kind: 'wrong' };
   }
 
-  private finishPrompt(answer: Answer | null): GuessResult {
+  private finishPrompt(answer: Answer | null, missedWith?: string): GuessResult {
     const points = answer ? TIERS[answer.tier].points : 0;
-    this.results.push({ answer, points });
+    this.results.push(missedWith ? { answer, points, missedWith } : { answer, points });
     this.promptStartedAt = null;
     this.pending = null;
     return answer ? { kind: 'correct', answer, points } : { kind: 'timeUp' };

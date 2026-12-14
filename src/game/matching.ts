@@ -44,6 +44,20 @@ function isWordPrefix(guess: string, name: string): boolean {
   return name.startsWith(guess + ' ') && guess.length >= 5 && guess.length * 2 >= name.length;
 }
 
+/** Crude singular form of each word, so "geese"-style irregulars aside, "otters" matches "otter". */
+export function singular(text: string): string {
+  return text
+    .split(' ')
+    .map((w) => {
+      if (w.length <= 3) return w;
+      if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
+      if (/(ches|shes|sses|xes|zes|oes)$/.test(w)) return w.slice(0, -2);
+      if (w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('us') && !w.endsWith('is')) return w.slice(0, -1);
+      return w;
+    })
+    .join(' ');
+}
+
 export type MatchResult =
   | { kind: 'exact'; answer: Answer }
   | { kind: 'suggest'; answer: Answer }
@@ -57,6 +71,11 @@ export function matchGuess(guess: string, answers: Answer[]): MatchResult {
 
   for (const a of answers) {
     if (names(a).includes(g)) return { kind: 'exact', answer: a };
+  }
+  // Plural/singular differences count as exact ("otters" = "Otter").
+  const gs = singular(g);
+  for (const a of answers) {
+    if (names(a).some((n) => singular(n) === gs)) return { kind: 'exact', answer: a };
   }
 
   // Closest fuzzy candidate per answer; only suggest if it's a clear winner.
