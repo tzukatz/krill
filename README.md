@@ -26,5 +26,5 @@ npm run build   # type-check and build to dist/
 - `src/game/tiers.ts`: tier names and point values
 - `src/game/types.ts`: puzzle and prompt types
 - `src/game/matching.ts`: matches a guess to an answer (exact name/alias, or a typo/short-name suggestion)
-- `src/game/session.ts`: one player's game: unlimited guesses, first correct answer locks, puzzle-wide timer
+- `src/game/session.ts`: one player's game: prompts one at a time, per-prompt timer, free wrong guesses, first correct answer locks
 - `data/sample-puzzle.json`: example puzzle format

@@ -4,7 +4,7 @@ import type { DailyPuzzle } from './types';
 
 const puzzle: DailyPuzzle = {
   date: '2026-12-14',
-  timeLimitSeconds: 60,
+  secondsPerPrompt: 25,
   prompts: [
     { id: 'p1', text: 'A country bordering Germany', answers: [
       { name: 'France', tier: 'shallows' },
@@ -21,27 +21,35 @@ function setup() {
 }
 
 describe('GameSession', () => {
-  it('allows unlimited wrong guesses, then locks the first correct one', () => {
+  it('allows unlimited wrong guesses; the first correct one locks and moves on', () => {
     const { session } = setup();
-    expect(session.guess('p1', 'spain').kind).toBe('wrong');
-    expect(session.guess('p1', 'italy').kind).toBe('wrong');
-    expect(session.guess('p1', 'france')).toMatchObject({ kind: 'correct', points: 10 });
-    expect(session.guess('p1', 'luxembourg').kind).toBe('alreadyLocked');
-    expect(session.totalScore()).toBe(10);
+    session.startPrompt();
+    expect(session.guess('spain').kind).toBe('wrong');
+    expect(session.guess('italy').kind).toBe('wrong');
+    expect(session.guess('france')).toMatchObject({ kind: 'correct', points: 10 });
+    expect(session.index).toBe(1);
+    expect(session.totalScore).toBe(10);
   });
 
-  it('asks to confirm fuzzy matches; declining leaves the prompt open', () => {
+  it('asks to confirm fuzzy matches by submitting again, or lets you edit', () => {
     const { session } = setup();
-    expect(session.guess('p2', 'tel aviv')).toMatchObject({ kind: 'confirm' });
-    expect(session.confirm('p2', false).kind).toBe('wrong');
-    expect(session.guess('p2', 'tel aviv').kind).toBe('confirm');
-    expect(session.confirm('p2', true)).toMatchObject({ kind: 'correct', points: 30 });
+    session.startPrompt();
+    expect(session.guess('luxemborg')).toMatchObject({ kind: 'confirm' });
+    expect(session.guess('france').kind).toBe('correct'); // edited instead
+    session.startPrompt();
+    expect(session.guess('tel aviv').kind).toBe('confirm');
+    expect(session.guess('tel aviv')).toMatchObject({ kind: 'correct', points: 30 });
+    expect(session.isFinished).toBe(true);
   });
 
-  it('stops accepting guesses when time runs out', () => {
+  it('gives 0 when a prompt runs out of time, with a fresh clock for the next', () => {
     const { session, advance } = setup();
-    advance(61);
-    expect(session.guess('p1', 'france').kind).toBe('timeUp');
-    expect(session.isOver()).toBe(true);
+    session.startPrompt();
+    advance(26);
+    expect(session.guess('france').kind).toBe('timeUp');
+    expect(session.results[0]).toEqual({ answer: null, points: 0 });
+    session.startPrompt();
+    advance(20);
+    expect(session.guess('tel aviv yafo').kind).toBe('correct');
   });
 });

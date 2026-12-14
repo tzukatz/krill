@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "timeLimitSeconds": 180,
+  "secondsPerPrompt": 25,
   "prompts": [
     {
       "id": "p1",

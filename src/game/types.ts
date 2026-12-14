@@ -18,7 +18,7 @@ export interface Prompt {
 /** A day's puzzle: 7 prompts. */
 export interface DailyPuzzle {
   date: string; // YYYY-MM-DD
-  /** Time limit for the whole puzzle. */
-  timeLimitSeconds: number;
+  /** Time limit for each prompt. */
+  secondsPerPrompt: number;
   prompts: Prompt[];
 }
